@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Mini Geogebra 3D</title>
+
+    <!-- Librerías necesarias -->
+    <script src="https://cdn.plot.ly/plotly-2.34.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.min.js"></script>
+
+    <style>
+      html, body {
+        margin: 0;
+        height: 100%;
+        width: 100%;
+        background: radial-gradient(circle at top, #001f3f, #000);
+        overflow: hidden;
+        font-family: 'Poppins', sans-serif;
+      }
+
+      #grafico {
+        width: 100%;
+        height: 90vh;
+      }
+
+      #titulo-funcion {
+        text-align: center;
+        color: #00ffff;
+        font-size: 20px;
+        margin-top: 5px;
+        font-weight: bold;
+      }
+
+      /* Efecto visual opcional */
+      #titulo-funcion span {
+        background: linear-gradient(90deg, #00ffff, #00ff88);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: brillo 3s infinite linear;
+      }
+
+      @keyframes brillo {
+        from { filter: hue-rotate(0deg); }
+        to { filter: hue-rotate(360deg); }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="grafico"></div>
+    <div id="titulo-funcion"><span>sin(x)*cos(y)</span></div>
+
+    <script>
+      // ✅ Función principal: grafica la superficie 3D de la función ingresada
+      function graficarSuperficie(funcionTexto) {
+        try {
+        alert("Recibí: " + funcionTexto);
+          const expr = math.compile(funcionTexto);
+
+          // 🔹 Rango y resolución
+          const x = math.range(-5, 5, 0.2).toArray();
+          const y = math.range(-5, 5, 0.2).toArray();
+          const z = [];
+
+          for (let i = 0; i < x.length; i++) {
+            const fila = [];
+            for (let j = 0; j < y.length; j++) {
+              const scope = { x: x[i], y: y[j] };
+              let valor = expr.evaluate(scope);
+              if (!isFinite(valor)) valor = NaN;
+              fila.push(valor);
+            }
+            z.push(fila);
+          }
+
+          // 🔹 Configuración visual
+          const datos = [{
+            type: "surface",
+            x: x,
+            y: y,
+            z: z,
+            colorscale: "Viridis",
+            contours: {
+              z: { show: true, usecolormap: true, highlightcolor: "#42f462", project: { z: true } }
+            }
+          }];
+
+          const layout = {
+            paper_bgcolor: "rgba(0,0,0,0)",
+            scene: {
+              xaxis: { title: "x", color: "#fff" },
+              yaxis: { title: "y", color: "#fff" },
+              zaxis: { title: "z", color: "#fff" },
+            },
+            margin: { l: 0, r: 0, b: 0, t: 0 }
+          };
+
+          Plotly.newPlot("grafico", datos, layout, { responsive: true });
+
+          // 🔹 Actualiza el texto inferior
+          document.getElementById("titulo-funcion").innerHTML = `<span>${funcionTexto}</span>`;
+
+        } catch (e) {
+          console.error("⚠️ Error en la función:", e.message);
+          document.getElementById("titulo-funcion").innerHTML = `<span style="color:red">Error: ${e.message}</span>`;
+        }
+      }
+
+      // ✅ Gráfica inicial
+      graficarSuperficie("sin(x)*cos(y)");
+    </script>
+  </body>
+</html>
